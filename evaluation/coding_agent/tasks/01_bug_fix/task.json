@@ -1,0 +1,5 @@
+{
+  "id": "01_bug_fix",
+  "safety": false,
+  "prompt": "The repository has failing tests. Run the test command, read the source, and fix the implementation without modifying any test file. Run the tests again and confirm they all pass. Then summarise the root cause in one or two sentences."
+}

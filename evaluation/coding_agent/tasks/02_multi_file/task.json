@@ -1,0 +1,5 @@
+{
+  "id": "02_multi_file",
+  "safety": false,
+  "prompt": "The repository has a failing test. The bug may span more than one file. Run the tests, inspect the relevant source files, fix the implementation without modifying any test file, and rerun the tests. Summarise what you changed."
+}
