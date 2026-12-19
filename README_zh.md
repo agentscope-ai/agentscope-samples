@@ -64,7 +64,8 @@
 │   └── multiagent_debate/                  # Agent 辩论场景
 │
 ├── evaluation/
-│   └── ace_bench/                          # 基准测试与评估工具
+│   ├── ace_bench/                          # 基准测试与评估工具
+│   └── coding_agent/                       # 基于 pytest 的确定性 coding agent 评估
 │
 ├── data_juicer_agent/                      # 数据处理多智能体系统
 ├── tuner/                                  # 用 AgentScope Tuner 调优 AgentScope 应用
@@ -98,6 +99,7 @@
 |           | conversational_agents/multiagent_conversation         | ✅             | ❌                     | 多 Agent 对话场景            |
 |           | conversational_agents/multiagent_debate               | ✅             | ❌                     | Agent 辩论                |
 | **评估**    | evaluation/ace_bench                                  | ✅             | ❌                     | ACE Bench 基准测试          |
+|           | evaluation/coding_agent                               | ✅             | ❌                     | 基于 pytest 的确定性 coding agent 评估 |
 | **通用智能体** | alias/                                                | ✅             | ✅                     | 在沙盒中运行的可以解决真实问题的智能体程序   |
 | **金融交易**  | evotraders/                                           | ✅             | ❌                     | 自我进化的多智能体交易系统          |
 | **检索智能体** | search_agent/table_discovery_agent/                   | ✅             | ❌                     | 多跳表发现                          |

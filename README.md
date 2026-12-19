@@ -64,7 +64,8 @@ This is a repository that **brings together a variety of ready-to-run Python age
 │   └── multiagent_debate/                  # Agents engaging in debates
 │
 ├── evaluation/
-│   └── ace_bench/                          # Benchmarks and evaluation tools
+│   ├── ace_bench/                          # Benchmarks and evaluation tools
+│   └── coding_agent/                       # Deterministic coding-agent evaluation
 │
 ├── data_juicer_agent/                      # Data processing multi-agent system
 ├── tuner/                                  # Tune AgentScope applications using AgentScope Tuner
@@ -96,6 +97,7 @@ This is a repository that **brings together a variety of ready-to-run Python age
 |                         | conversational_agents/multiagent_conversation         | ✅               | ❌            | Multi-agent dialogue scenario                    |
 |                         | conversational_agents/multiagent_debate               | ✅               | ❌            | Agents engaging in debates                       |
 | **Evaluation**          | evaluation/ace_bench                                  | ✅               | ❌            | Benchmarks with ACE Bench                        |
+|                         | evaluation/coding_agent                               | ✅               | ❌            | Deterministic coding-agent evaluation with pytest |
 | **General AI Agent**               | alias/                                                | ✅               | ✅                      | Agent application running in sandbox to solve diverse real-world problems |
 | **Financial Trading**   | evotraders/                                           | ✅               | ❌            | Self-Evolving Multi-Agent Trading System         |
 | **Search Agents**       | search_agent/table_discovery_agent/                   | ✅               | ❌            | Multi-hop table discovery                        |

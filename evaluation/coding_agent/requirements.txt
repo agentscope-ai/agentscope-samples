@@ -1,0 +1,3 @@
+agentscope>=2.0.10
+python-dotenv>=1.0.0
+pytest>=8.0.0
