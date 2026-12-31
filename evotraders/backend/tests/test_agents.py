@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
 # pylint: disable=W0212
+import asyncio
 import json
 import tempfile
 from pathlib import Path
-from unittest.mock import MagicMock
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from agentscope.message import Msg
@@ -25,7 +26,7 @@ class TestAnalystAgent:
         )
 
         assert agent.analyst_type_key == "technical_analyst"
-        assert agent.name == "technical_analyst_analyst"
+        assert agent.name == "technical_analyst"
         assert agent.analyst_persona == "Technical Analyst"
 
     def test_init_invalid_analyst_type(self):
@@ -553,6 +554,49 @@ class TestPipelineExecution:
         assert result["executed_trades"][0]["ticker"] == "AAPL"
         assert result["executed_trades"][0]["quantity"] == 10
         assert pm.portfolio["positions"]["AAPL"]["long"] == 10
+
+
+@pytest.mark.parametrize(
+    "payload, expected",
+    [
+        ('{"rewritten_context": "latest"}', "latest"),
+        ('{"meta": {}, "rewritten_context": "use {x}"}', "use {x}"),
+        ('```json\n{"rewritten_context": "fenced"}\n```', "fenced"),
+        ('```json\n{"meta": "internal"}\n```', ""),
+        ("{incomplete", "{incomplete"),
+        ("plain text", "plain text"),
+    ],
+)
+def test_retrieved_memory_reaches_feed(payload, expected):
+    from backend.agents.analyst import AnalystAgent
+    from backend.core import StateSync, TradingPipeline
+
+    storage = MagicMock()
+    broadcast = AsyncMock()
+    pipeline = TradingPipeline([], None, None, StateSync(storage, broadcast))
+    agent = AnalystAgent(
+        analyst_type="technical_analyst",
+        toolkit=MagicMock(),
+        model=MagicMock(),
+        formatter=MagicMock(),
+    )
+
+    async def sync():
+        content = (
+            "<long_term_memory>The content below are retrieved from "
+            f"long-term memory, which maybe useful:\n{payload}"
+            "</long_term_memory>"
+        )
+        await agent.memory.add(Msg("long_term_memory", content, "user"))
+        await pipeline._sync_memory_if_retrieved(agent)
+
+    asyncio.run(sync())
+    broadcast.assert_awaited_once()
+    event = broadcast.await_args.args[0]
+    assert event["type"] == "memory"
+    assert event["agentId"] == "technical_analyst"
+    assert event["content"] == expected
+    storage.add_feed_message.assert_called_once_with({}, event)
 
 
 class TestMsgContentIsString:

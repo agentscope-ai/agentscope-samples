@@ -265,37 +265,27 @@ class TradingPipeline:
 
         AgentScope ReMe memory wraps content in <long_term_memory> tags with JSON.
         """
-        # Try to extract JSON from the content
-        print("memory content:\n", content)
-
-        json_match = re.search(
-            r"<long_term_memory>.*?```json\s*(\{[\s\S]*?\})\s*```\s*</long_term_memory>",
-            content,
-            re.DOTALL,
-        )
-        if not json_match:
-            json_match = re.search(
-                r'\{[^{}]*"rewritten_context"[^{}]*\}',
-                content,
-                re.DOTALL,
-            )
-
-        if json_match:
-            try:
-                json_str = json_match.group(1)
-                data = json.loads(json_str)
-                return data.get("rewritten_context", "")
-            except json.JSONDecodeError:
-                pass
-
-        # Fallback: strip XML tags and return cleaned content
-        content = re.sub(r"</?long_term_memory>", "", content)
+        # Remove the AgentScope envelope before decoding the ReMe payload.
+        content = content.strip().removeprefix("<long_term_memory>")
+        content = content.removesuffix("</long_term_memory>").strip()
         content = re.sub(
-            r"The content below are retrieved from long-term memory.*?:\s*",
+            r"^The content below are retrieved from long-term memory.*?:\s*",
             "",
             content,
         )
-        return content.strip()
+        fenced = re.search(r"```json\s*(.*?)\s*```$", content, re.DOTALL)
+        try:
+            data = json.loads(fenced.group(1) if fenced else content)
+        except json.JSONDecodeError:
+            return content
+
+        if isinstance(data, dict):
+            context = data.get("rewritten_context")
+            if isinstance(context, str):
+                return context
+            if fenced:
+                return ""
+        return content
 
     async def _capture_agent_trajectories(self) -> Dict[str, List[Msg]]:
         """
