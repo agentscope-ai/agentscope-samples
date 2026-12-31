@@ -2,6 +2,7 @@
 # pylint: disable=W0212
 import asyncio
 import time
+from threading import Event
 from unittest.mock import MagicMock, AsyncMock, patch
 import pytest
 from backend.services.market import MarketService
@@ -182,17 +183,20 @@ class TestPollingPriceManager:
         assert callback in manager.price_callbacks
 
     @patch.object(PollingPriceManager, "_fetch_prices")
-    def test_start_stop(self):
+    def test_start_stop(self, fetch_prices):
+        polled = Event()
+        fetch_prices.side_effect = polled.set
         manager = PollingPriceManager(api_key="test_key", poll_interval=1)
         manager.subscribe(["AAPL"])
 
         manager.start()
-        assert manager.running is True
-
-        time.sleep(0.1)
-
-        manager.stop()
+        try:
+            assert manager.running is True
+            assert polled.wait(timeout=2)
+        finally:
+            manager.stop()
         assert manager.running is False
+        assert not manager._thread.is_alive()
 
     def test_start_without_subscription(self):
         manager = PollingPriceManager(api_key="test_key")
